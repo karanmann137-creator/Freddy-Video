@@ -9,6 +9,7 @@ import { FourWordQuote, fourWordQuoteFrames } from "./videos/FourWordQuote";
 import { Chinook, chinookFrames } from "./videos/Chinook";
 import { FinalPayment, finalPaymentFrames } from "./videos/FinalPayment";
 import { AwayForChristmas, awayForChristmasFrames } from "./videos/AwayForChristmas";
+import { SideTable, sideTableFrames } from "./videos/SideTable";
 
 export const Root: React.FC = () => (
   <>
@@ -21,5 +22,6 @@ export const Root: React.FC = () => (
     <Composition id="Chinook" component={Chinook} width={1080} height={1920} fps={30} durationInFrames={chinookFrames} />
     <Composition id="FinalPayment" component={FinalPayment} width={1080} height={1920} fps={30} durationInFrames={finalPaymentFrames} />
     <Composition id="AwayForChristmas" component={AwayForChristmas} width={1080} height={1920} fps={30} durationInFrames={awayForChristmasFrames} />
+    <Composition id="SideTable" component={SideTable} width={1080} height={1920} fps={30} durationInFrames={sideTableFrames} />
   </>
 );
