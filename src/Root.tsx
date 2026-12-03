@@ -10,6 +10,7 @@ import { Chinook, chinookFrames } from "./videos/Chinook";
 import { FinalPayment, finalPaymentFrames } from "./videos/FinalPayment";
 import { AwayForChristmas, awayForChristmasFrames } from "./videos/AwayForChristmas";
 import { SideTable, sideTableFrames } from "./videos/SideTable";
+import { SecondShift, secondShiftFrames } from "./videos/SecondShift";
 
 export const Root: React.FC = () => (
   <>
@@ -23,5 +24,6 @@ export const Root: React.FC = () => (
     <Composition id="FinalPayment" component={FinalPayment} width={1080} height={1920} fps={30} durationInFrames={finalPaymentFrames} />
     <Composition id="AwayForChristmas" component={AwayForChristmas} width={1080} height={1920} fps={30} durationInFrames={awayForChristmasFrames} />
     <Composition id="SideTable" component={SideTable} width={1080} height={1920} fps={30} durationInFrames={sideTableFrames} />
+    <Composition id="SecondShift" component={SecondShift} width={1080} height={1920} fps={30} durationInFrames={secondShiftFrames} />
   </>
 );
