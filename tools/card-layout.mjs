@@ -2,16 +2,14 @@
 // Bold colour background, sticker kicker, huge headline with highlighted words,
 // body points as white cards with number badges. Fonts: Archivo Black + Archivo (see render_card.mjs).
 // Highlight: words wrapped in *stars* in the headline; otherwise the last one or two words.
-// Palette: card.palette ("orange" | "yellow" | "navy" | "blue"), otherwise picked from the headline.
+// Palette: card.palette ("orange" | "navy"), otherwise picked from the headline.
 
 const NAVY = "#14182B", ORANGE = "#FF6A13", YELLOW = "#FFD43B", WHITE = "#FFFFFF";
 export const PALETTES = {
   orange: { bg: ORANGE, ink: NAVY, hlBg: YELLOW, hlInk: NAVY, sticker: NAVY, stickerInk: YELLOW, badge: NAVY, badgeInk: YELLOW, blob: YELLOW, url: NAVY, urlInk: WHITE },
-  yellow: { bg: YELLOW, ink: NAVY, hlBg: ORANGE, hlInk: WHITE, sticker: ORANGE, stickerInk: WHITE, badge: ORANGE, badgeInk: WHITE, blob: ORANGE, url: NAVY, urlInk: YELLOW },
-  navy: { bg: "#1B2457", ink: WHITE, hlBg: YELLOW, hlInk: NAVY, sticker: ORANGE, stickerInk: WHITE, badge: ORANGE, badgeInk: WHITE, blob: "#3D5AFE", url: YELLOW, urlInk: NAVY },
-  blue: { bg: "#2B5BFF", ink: WHITE, hlBg: YELLOW, hlInk: NAVY, sticker: YELLOW, stickerInk: NAVY, badge: ORANGE, badgeInk: WHITE, blob: "#7FA2FF", url: ORANGE, urlInk: WHITE }
+  navy: { bg: "#1B2457", ink: WHITE, hlBg: YELLOW, hlInk: NAVY, sticker: ORANGE, stickerInk: WHITE, badge: ORANGE, badgeInk: WHITE, blob: "#3D5AFE", url: YELLOW, urlInk: NAVY }
 };
-const ORDER = ["orange", "navy", "yellow", "blue"];
+const ORDER = ["orange", "navy"]; // owner 2026-12-07: only these two
 
 const el = (type, style, children) => ({ type, props: { style: { display: "flex", ...style }, children } });
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
