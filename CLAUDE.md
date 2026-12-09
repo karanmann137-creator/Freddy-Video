@@ -50,7 +50,7 @@ The script's why_this_test holds its stakes, big question, head fake and loop ma
 - **Comic timing.** A short held beat (8 to 15 frames) before each punchline, then the reaction: cut to the character's face or body language. Reactions are what make it funny; don't skip them to save time.
 - **Escalate the look.** Each body section looks a little worse than the last (more mess, colder light, more clutter) until the payoff, where the light or colour turns.
 
-
+## Technical notes
 - Use `useCurrentFrame()` for all motion. No `Math.random()` (use a seeded function like `rnd` in FrozenPipe), no CSS animations, no timers: frames render out of order.
 - 3D goes inside `<ThreeCanvas width={1080} height={1920}>` from `@remotion/three`. Visible width at the subject is narrow (portrait), so keep the subject within about 3.5 units wide at 10 units from the camera, or move the scene under a fixed camera as FrozenPipe does.
 - Always render 5 or 6 single frames across the video and LOOK at them before rendering the full video. Fix anything off-frame, overlapping the captions or unreadable.
