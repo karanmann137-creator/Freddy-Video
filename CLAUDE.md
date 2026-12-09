@@ -42,7 +42,15 @@ What went wrong in that video, so it is not repeated:
 - Most people watch with the sound off: the hook must work from the caption and picture alone.
 - FrozenPipe.tsx is the reference for the hook and the reveal; it is shorter than the new length, so don't copy its timing.
 
-## Technical notes
+## Playing the story loop on screen (owner, 2026-12-09: "the vids should be entertaining, not boring")
+The script's why_this_test holds its stakes, big question, head fake and loop map. Stage them:
+- **Stakes you can see.** If the script has a clock (a time, a deadline), keep it in the picture: a wall clock, the phone's time, a shift bag by the door. Show what's at risk in the same shot as the character.
+- **Rehooks hit hard.** Every [rehook] gets a clear cut or a fast camera move, one small sound, and a new thing in frame. Never rehook on the same framing as the shot before.
+- **Sell the head fake.** Give A a real setup (the headlights, the knock, the reply bubble) with its own sound so the viewer believes it. Hold about 10 to 15 frames, then snap to B: the biggest cut, the biggest sound, and the character's reaction.
+- **Comic timing.** A short held beat (8 to 15 frames) before each punchline, then the reaction: cut to the character's face or body language. Reactions are what make it funny; don't skip them to save time.
+- **Escalate the look.** Each body section looks a little worse than the last (more mess, colder light, more clutter) until the payoff, where the light or colour turns.
+
+
 - Use `useCurrentFrame()` for all motion. No `Math.random()` (use a seeded function like `rnd` in FrozenPipe), no CSS animations, no timers: frames render out of order.
 - 3D goes inside `<ThreeCanvas width={1080} height={1920}>` from `@remotion/three`. Visible width at the subject is narrow (portrait), so keep the subject within about 3.5 units wide at 10 units from the camera, or move the scene under a fixed camera as FrozenPipe does.
 - Always render 5 or 6 single frames across the video and LOOK at them before rendering the full video. Fix anything off-frame, overlapping the captions or unreadable.
