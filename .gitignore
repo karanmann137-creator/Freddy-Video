@@ -1,2 +1,5 @@
 out
 node_modules
+
+# Pixabay sounds from the private Freddy-sounds repo: never commit (license)
+public/sfx/pixabay/
