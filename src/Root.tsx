@@ -13,6 +13,7 @@ import { SideTable, sideTableFrames } from "./videos/SideTable";
 import { SecondShift, secondShiftFrames } from "./videos/SecondShift";
 import { CeilingStain, ceilingStainFrames } from "./videos/CeilingStain";
 import { NobodyCame, nobodyCameFrames } from "./videos/NobodyCame";
+import { AdCall, adCallFrames } from "./videos/AdCall";
 
 export const Root: React.FC = () => (
   <>
@@ -29,5 +30,6 @@ export const Root: React.FC = () => (
     <Composition id="SecondShift" component={SecondShift} width={1080} height={1920} fps={30} durationInFrames={secondShiftFrames} />
     <Composition id="CeilingStain" component={CeilingStain} width={1080} height={1920} fps={30} durationInFrames={ceilingStainFrames} />
     <Composition id="NobodyCame" component={NobodyCame} width={1080} height={1920} fps={30} durationInFrames={nobodyCameFrames} />
+    <Composition id="AdCall" component={AdCall} width={1080} height={1920} fps={30} durationInFrames={adCallFrames} />
   </>
 );
