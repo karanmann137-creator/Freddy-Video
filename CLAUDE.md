@@ -42,10 +42,19 @@ What went wrong in that video, so it is not repeated:
 - Most people watch with the sound off: the hook must work from the caption and picture alone.
 - FrozenPipe.tsx is the reference for the hook and the reveal; it is shorter than the new length, so don't copy its timing.
 
+## Clear before clever (owner, 2026-12-10, after the ad-call video: "very hard to follow... the script and visuals did not make much sense... no point to the video")
+What went wrong: the narrator voiced three people (himself, the handyman, the caller) so nobody knew who was talking; the story was a phone call, so 80% of frames were the same close-up of a man in a van; the twist (the caller sells ads) was shown as a floating smiley; there was no takeaway. So:
+- **A stranger with the sound off must be able to follow it.** Before rendering, look at the 6 check frames with their captions only and write down what you think happens. If it doesn't match the script's logline (in why_this_test), fix the picture, not the script.
+- **Show who is talking.** The narrator is the only voice. Another person's words appear as a text bubble or message on a phone screen, a speech bubble next to that person, or a sign; a quoted caption never floats without a visible speaker. If a script has the narrator speak another character's line, still show that character (or their message) on screen as the line plays.
+- **Show the other side.** If the story is a call or a text thread, show it: the phone screen with the messages, or cut to the other person in their own place. Never tell a story through one face listening.
+- **The twist must be readable from the picture alone.** The reveal shot shows what B literally is (the caller at a sales desk with a headset and a script; the ride to work pulling up), never a symbol or emoji standing in for it.
+- **Use the whole place.** No more than 3 beats in a row in the same framing: wide, medium, close-up, the other person, the object that matters.
+- **Land the point.** The payoff shows and captions the script's point plainly, on its own beat, before the comment card.
+
 ## Playing the story loop on screen (owner, 2026-12-09: "the vids should be entertaining, not boring")
-The script's why_this_test holds its stakes, big question, head fake and loop map. Stage them:
+The script's why_this_test holds its logline, point, stakes, big question and head fake. Stage them (clear before clever, above, comes first):
 - **Stakes you can see.** If the script has a clock (a time, a deadline), keep it in the picture: a wall clock, the phone's time, a shift bag by the door. Show what's at risk in the same shot as the character.
-- **Rehooks hit hard.** Every [rehook] gets a clear cut or a fast camera move, one small sound, and a new thing in frame. Never rehook on the same framing as the shot before.
+- **Rehooks hit hard.** Every [rehook] gets a clear cut or a fast camera move, one small sound, and a new thing in frame that pushes the same story forward. Never rehook on the same framing as the shot before.
 - **Sell the head fake.** Give A a real setup (the headlights, the knock, the reply bubble) with its own sound so the viewer believes it. Hold about 10 to 15 frames, then snap to B: the biggest cut, the biggest sound, and the character's reaction.
 - **Comic timing.** A short held beat (8 to 15 frames) before each punchline, then the reaction: cut to the character's face or body language. Reactions are what make it funny; don't skip them to save time.
 - **Escalate the look.** Each body section looks a little worse than the last (more mess, colder light, more clutter) until the payoff, where the light or colour turns.
