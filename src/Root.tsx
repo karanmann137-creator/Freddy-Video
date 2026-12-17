@@ -17,6 +17,7 @@ import { AdCall, adCallFrames } from "./videos/AdCall";
 import { AdReply, adReplyFrames } from "./videos/AdReply";
 import { WallHole, wallHoleFrames } from "./videos/WallHole";
 import { ToiletStop, toiletStopFrames } from "./videos/ToiletStop";
+import { PriceShopper, priceShopperFrames } from "./videos/PriceShopper";
 
 export const Root: React.FC = () => (
   <>
@@ -37,5 +38,6 @@ export const Root: React.FC = () => (
     <Composition id="AdReply" component={AdReply} width={1080} height={1920} fps={30} durationInFrames={adReplyFrames} />
     <Composition id="WallHole" component={WallHole} width={1080} height={1920} fps={30} durationInFrames={wallHoleFrames} />
     <Composition id="ToiletStop" component={ToiletStop} width={1080} height={1920} fps={30} durationInFrames={toiletStopFrames} />
+    <Composition id="PriceShopper" component={PriceShopper} width={1080} height={1920} fps={30} durationInFrames={priceShopperFrames} />
   </>
 );
