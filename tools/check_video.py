@@ -17,6 +17,39 @@ import json, os, re, subprocess, sys, tempfile, glob
 def run(args):
     return subprocess.run(args, capture_output=True, text=True)
 
+def find_glitch_frames(path):
+    """Frames where Chrome's compositor tiled the top strip (captions) down the
+    whole picture. At full speed one of these reads as a dark card of big white
+    text flashing, which the owner saw as "the final question flashing" in
+    2026-12-19-maybe-thursday. Signature: the frame repeats itself exactly at
+    some vertical offset AND it jumps away from the frame before it."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=108:192,format=gray",
+                          "-f", "rawvideo", "-"], capture_output=True).stdout
+    a = np.frombuffer(raw, np.uint8).reshape(-1, 192, 108).astype(np.float32)
+    def tiled(f):
+        for s in range(16, 97):
+            x, y = f[s:] - f[s:].mean(), f[:-s] - f[:-s].mean()
+            den = np.sqrt((x * x).sum() * (y * y).sum())
+            if den > 0 and (x * y).sum() / den > 0.97:
+                return True
+        return False
+    out, good = [], 0
+    for i in range(1, len(a)):
+        if np.abs(a[i] - a[good]).mean() >= 8 and tiled(a[i]):
+            out.append((i, good))  # replaced by the last clean frame before it
+        else:
+            good = i
+    return out
+
+def freeze_graph(glitches):
+    """-filter_complex that swaps each bad frame for its clean frame; output [v]."""
+    n = len(glitches)
+    g = f"[0:v]split={n + 1}[m0]" + "".join(f"[r{k}]" for k in range(n))
+    for k, (i, j) in enumerate(glitches):
+        g += f";[m{k}][r{k}]freezeframes=first={i}:last={i}:replace={j}" + ("[v]" if k == n - 1 else f"[m{k + 1}]")
+    return g
+
 def main(path):
     if not os.path.exists(path):
         sys.exit(f"no such file: {path}")
@@ -64,6 +97,19 @@ def main(path):
     except ImportError:
         print("(Pillow not installed; skipped the movement check)")
 
+    glitches = []
+    try:
+        glitches = find_glitch_frames(path)
+    except ImportError:
+        print("(numpy not installed; skipped the glitch-frame check)")
+    if glitches:
+        where = ", ".join(f"{i / 30:.2f} s" for i, _ in glitches)
+        msg = f"{len(glitches)} corrupted frame(s) (caption strip tiled over the picture) at {where}"
+        if "--fix" in sys.argv:
+            print(f"glitch frames: {msg}; --fix replaces each with the clean frame before it")
+        else:
+            problems.append(msg + "; run again with --fix")
+
     print(f"length: {dur:.1f} s")
     if not 18 <= dur <= 121:
         problems.append(f"length {dur:.1f} s is outside about 20 s to 2 minutes")
@@ -94,8 +140,19 @@ def main(path):
 
     if "--fix" in sys.argv and has_audio:
         fixed = os.path.join("out", os.path.splitext(os.path.basename(path))[0] + "-fixed.mp4")
-        run(["ffmpeg", "-v", "error", "-y", "-i", path, "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", fixed])
-        print(f"\nwrote {fixed} with the audio brought to -14 LUFS; publish that file instead")
+        if glitches:
+            vargs = ["-filter_complex", freeze_graph(glitches), "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+        else:
+            vargs = ["-c:v", "copy"]
+        r = run(["ffmpeg", "-v", "error", "-y", "-i", path, *vargs, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", fixed])
+        if r.returncode != 0:
+            problems.append(f"--fix failed: {r.stderr.strip()[-300:]}")
+        elif glitches and find_glitch_frames(fixed):
+            problems.append(f"{fixed} still has corrupted frames; do not publish it")
+        else:
+            print(f"\nwrote {fixed} with the audio brought to -14 LUFS"
+                  + (f" and {len(glitches)} corrupted frame(s) replaced" if glitches else "")
+                  + "; publish that file instead")
 
     print("\nPROBLEMS:" if problems else "\nno hard problems found")
     for p in problems:
