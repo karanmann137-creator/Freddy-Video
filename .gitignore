@@ -6,3 +6,7 @@ public/sfx/pixabay/
 
 # encoder scratch files
 ffmpeg2pass-*
+
+# Blender frames: re-render from tools/blender/scenes/<slug>.py
+public/blender/
+__pycache__/
