@@ -9,6 +9,15 @@ Short vertical videos (1080x1920, 30fps) for Freddy Fix It, written as code with
 - `published/` — finished MP4s, named `YYYY-MM-DD-slug.mp4`. Public link: `https://raw.githubusercontent.com/karanmann137-creator/Freddy-Video/main/published/<file>`.
 - `render.sh` — `./render.sh <Id> out/x.mp4` renders; `./render.sh <Id> out/f.png 120` renders one frame to check.
 
+## Professional look (owner, 2026-12-22: "more professional looking and take certain screenshots/recordings from the website to use where needed")
+Every new video, regular or ad. Where an older line in this file says otherwise, this section wins.
+- **Use `src/pro.tsx`, not the kit's versions:** `ProCaption` for `Caption`, `ProCard` for `CommentCard`, `ProProgress` for `Progress`. Voice, sounds and jingle still come from `kit.tsx`. (Arial Black was never installed here, so the old captions fell back to a plain system font.) Older videos keep the kit; don't edit either file for one video.
+- **Captions:** at most 9 words and two lines, one *starred* key phrase at most, nothing else competing with them. No bouncing, emoji, stickers or arrows.
+- **Picture:** `toon-3d` and `clay` scenes are built in Blender (see "Blender scenes"); `painted: storybook` still uses the drawing library. `Stage` is only the fallback when Blender fails.
+- **Restraint:** one palette per video (one wall colour, one accent, brand orange for the thing that matters), plain cuts or a 6 to 8 frame cross-fade between scenes (no spins, wipes or glitches), one camera move per shot.
+- **Show the real product where it earns its place:** one or two website shots per regular video, two to four per ad, 2 to 4 s each, on the line they prove. See "Real site and dashboard screens".
+- Last check: put the stills next to each other. If one looks like a different video (font, colour, light), fix that one.
+
 ## What makes a video acceptable (owner's words, 2026-11-15)
 The first tests were rejected because they had "nothing to do with the subject matter", "no hook" and "nothing engaging". So:
 1. **The picture is the subject.** If the topic is a frozen pipe, the viewer watches a pipe freeze and burst. Never generic shapes behind text.
@@ -85,8 +94,16 @@ The script's why_this_test holds its logline, point, stakes, big question and he
 - Sample data on these screens (names, prices, counts) is not a claim: never zoom on it, say it or caption it, and crop or blur it if it is readable on a beat that is about money. On-screen site text must not go beyond WHAT WE CAN CLAIM; pick another screen if it does. The voice still never says the website.
 - Commit the screenshots you use with the video.
 
+**Since 2026-12-22 (this replaces the "glance on the phone in hand only" rule above):**
+- Three ways to show the site, best first for reading on a small screen: `SitePhone` (`src/pro.tsx`) plays a recording or screenshot in a clean phone frame over `Backdrop`, which blurs the scene you just left; `SiteCard` floats one real card; the phone in the character's hands is for the moment they pick it up. Usual order: character picks up the phone, cut to `SitePhone` or `SiteCard`, cut back to the character's reaction.
+- **Recordings:** `python3 tools/site_record.py <slug> <name> <path> steps...` films the real pages being scrolled, tapped and typed into (run it with no arguments for the steps). Good ones: typing the story's own job on `/` with `tap:css=textarea`, a slow scroll of `/for-contractors`. Never submit a form or type a name, address, phone or email.
+- **Single cards:** `site_shots.py <slug> "est=/ui-lab@Three pros have sent"` cuts one dashboard card out cleanly. Never show the lab page's own section labels.
+- `public/site/dashboard/`, if it exists, holds cleaned dashboard screens from the owner; its README says what each shows. Use only what is in there. If anything in one looks like a real person's name, address, phone, email or photo, don't use it and say so in the report.
+- Keep the caption clear of the phone: with `zoom` above 1.15, set `y` to about 300 or drop the caption for that beat.
+- Site wording that goes past WHAT WE CAN CLAIM must not be readable on screen: "vetted", "Get more local jobs", lines about what other platforms do. Scroll past them, crop them, or use another screen.
+
 ## Blender scenes (owner, 2026-12-22: "connect blender so that the videos look better")
-Used by the Freddy targeted ads (TARGETED-ADS.md). Other videos keep `Stage` unless their task says otherwise. It replaces `Stage` for the picture only: captions, voice, sounds, jingle, comment card, checks and publishing stay exactly as in the rest of this file.
+Used for every `toon-3d`, `clay` and `blender` video, regular or ad. For `clay`, use `mat(..., "clay")` on the props too, including walls. It replaces `Stage` for the picture only: captions, voice, sounds, jingle, comment card, checks and publishing stay exactly as in the rest of this file.
 - `tools/setup-blender.sh` once per workspace installs Blender as a Python module. No desktop app, GPU, account or connector. Never download models or textures; everything is built from the kit.
 - `tools/blender/fkit.py` is the kit: `room`, `cabinets`, `table`, `pendant`, `van`, `driveway`, `house`, `phone(screen=png)`, `Person(...).pose(...)`, `light("cold"|"warm"|"day"|"dusk")`, `camera(pos, aim, lens, blur)`, and `box`, `ball`, `cyl`, `tube`, `text` with `mat(color, kind)` for any other prop. Read it once, then copy the pattern in `tools/blender/scenes/example_kitchen.py` or `example_driveway.py` into `tools/blender/scenes/<slug>.py`. Add a missing prop inside your scene file; don't edit the kit.
 - **Frame budget: 150 drawings for the whole video** (about 18 s each on 2 cores, so about 45 minutes). Give each shot 6 to 20 drawings for its one real action, then let `BlenderShot` hold the last drawing and keep pushing in. Drawings play at 12 a second, a stop-motion look. A new shot every 3 to 5 s keeps it alive. For a longer action use `loop`.

@@ -10,6 +10,7 @@ repo, runs it locally with no database, and photographs the pages.
 
   /path         a route of the site, e.g. /  /for-contractors  /get-a-quote  /ui-lab
   #600          scroll down 600 px before the shot (phone pixels)
+  /ui-lab@TEXT  only the card that contains TEXT, with rounded corners and no page around it (best for a floating card)
   concept       the dashboard design mockup (reference/dashboard-concept-v2.html)
   --full        whole page as one tall image (for slow scrolls in the video)
 
@@ -85,6 +86,23 @@ CLEAN = """() => {
 }"""
 
 
+def brand_fonts(page):
+    """Google Fonts is blocked in the workspace, so serve the site's own fonts from node_modules. Without this the pages fall back to a plain font."""
+    import base64
+    css = ""
+    for pkg, fam, weights in (("bebas-neue", "Bebas Neue", [400]), ("dm-sans", "DM Sans", [300, 400, 500, 600, 700]), ("archivo", "Archivo", [400, 500, 600, 700])):
+        for w in weights:
+            f = REPO / f"node_modules/@fontsource/{pkg}/files/{pkg}-latin-{w}-normal.woff2"
+            if f.exists():
+                css += (f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff2;base64,"
+                        f"{base64.b64encode(f.read_bytes()).decode()}) format('woff2')}}")
+    page.route("**://fonts.googleapis.com/**", lambda rt: rt.fulfill(status=200, content_type="text/css", body=css))
+
+
+CARD = """t => { const hit=[...document.querySelectorAll('body *')].filter(e=>e.children.length<4&&e.textContent.trim().startsWith(t)&&e.getBoundingClientRect().width>0).pop();
+  let e=hit; while(e&&e!==document.body){const s=getComputedStyle(e),b=e.getBoundingClientRect(); if(parseFloat(s.borderTopLeftRadius)>=14&&b.width>270&&b.height>90){e.setAttribute('data-shot','1');return true} e=e.parentElement} return false }"""
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -104,8 +122,10 @@ def main():
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
         pg = b.new_page(viewport={"width": 390, "height": 844},
                         device_scale_factor=1080 / 390, color_scheme="dark")
+        brand_fonts(pg)
         for job in jobs:
             name, target = job.split("=", 1)
+            target, _, card = target.partition("@")
             path, _, scroll = target.partition("#")
             url = (f"file://{SITE}/reference/dashboard-concept-v2.html" if path == "concept"
                    else f"http://localhost:{PORT}{path}")
@@ -119,7 +139,13 @@ def main():
                 print(f"WARNING {name}: {path} needs a login and was redirected; "
                       f"use /ui-lab or concept for dashboard screens")
             f = out / f"{name}.png"
-            pg.screenshot(path=str(f), full_page=full)
+            if card:
+                if not pg.evaluate(CARD, card):
+                    print(f"WARNING {name}: no card found with the text {card!r}"); continue
+                el = pg.locator("[data-shot]").first
+                el.screenshot(path=str(f), omit_background=True)
+                pg.evaluate("document.querySelectorAll('[data-shot]').forEach(e=>e.removeAttribute('data-shot'))")
+            else: pg.screenshot(path=str(f), full_page=full)
             print(f)
         b.close()
 
