@@ -4,21 +4,19 @@
   python3 tools/tts.py <name> "line one" "line two" ...
 Writes public/voice/<name>-1.wav, -2.wav ... and prints each file's length in
 frames at 30fps, so the video's beats can be timed to the speech.
-The voice is fixed here so every video sounds the same. Do not change BLEND,
-VOICE or SPEED per video.
+The voice is fixed here so every video sounds the same. Do not change VOICE
+or SPEED per video.
 """
 import os, re, sys, numpy as np, sherpa_onnx, soundfile as sf
 
-# The Freddy voice (2026-11-19): a blend of Kokoro voices chosen to sound closest
-# to the narrator sample the owner supplied. It is written into slot 53 (an
-# unused non-English voice) of a copy of voices.bin, because Kokoro needs exactly 54.
-BLEND = {"am_michael": 0.455, "af_nicole": 0.153, "am_santa": 0.123, "af_river": 0.114,
-         "am_liam": 0.063, "am_fenrir": 0.044, "bm_george": 0.034, "bm_lewis": 0.013}
-NAMES = ("af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky "
+# The Freddy voice (2026-12-23): Kokoro's am_liam, the free version of the "Liam" stock voice that narrates the two
+# how-it-works videos on the website. Owner: "use the voice in those videos for every future video". Speaker match 0.78
+# (the two website videos match each other at 0.95; the blend used from 2026-11-19 to 2026-12-22 scored 0.34).
+NAMES_ALL = ("af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky "
          "am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa "
          "bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis").split()
-VOICE = 53
-SPEED = 1.0    # natural rate; 1.05 sounded rushed to the owner (2026-11-16)
+VOICE = NAMES_ALL.index("am_liam")
+SPEED = 0.9    # the website narrator's pace
 D = os.path.join(os.environ.get("VOICE_DIR", os.path.expanduser("~/.cache/freddy-voice")), "kokoro-multi-lang-v1_0")
 
 
@@ -48,20 +46,12 @@ def add_unknown_words(lines):
             f.write(f"{w} {' '.join(c for c in ipa if c in ok)}\n")
 
 
-def freddy_voices():
-    out = f"{D}/voices-freddy.bin"
-    if not os.path.exists(out):
-        v = np.fromfile(f"{D}/voices.bin", dtype=np.float32).reshape(54, 510, 256)
-        v[VOICE] = sum(w * v[NAMES.index(n)] for n, w in BLEND.items()) / sum(BLEND.values())
-        v.tofile(out)
-    return out
-
 def main():
     name, lines = sys.argv[1], sys.argv[2:]
     add_unknown_words(lines)
     cfg = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
         kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
-            model=f"{D}/model.onnx", voices=freddy_voices(), tokens=f"{D}/tokens.txt", data_dir=f"{D}/espeak-ng-data", dict_dir=f"{D}/dict", lexicon=",".join(p for p in (LOCAL_LEX, AUTO_LEX, f"{D}/lexicon-us-en.txt") if os.path.exists(p))),
+            model=f"{D}/model.onnx", voices=f"{D}/voices.bin", tokens=f"{D}/tokens.txt", data_dir=f"{D}/espeak-ng-data", dict_dir=f"{D}/dict", lexicon=",".join(p for p in (LOCAL_LEX, AUTO_LEX, f"{D}/lexicon-us-en.txt") if os.path.exists(p))),
         num_threads=4))
     tts = sherpa_onnx.OfflineTts(cfg)
     os.makedirs("public/voice", exist_ok=True)

@@ -118,6 +118,9 @@ Used for every `toon-3d`, `clay` and `blender` video, regular or ad. For `clay`,
 - A phone screen that must be read gets its own close shot, or a Remotion text bubble over the picture; small text on a held phone is only a glance.
 - Commit the scene file. The frames in `public/blender/` are git-ignored (re-rendered from the scene file).
 
+## Website walkthroughs (HowClient and HowPro, 2026-12-23)
+- The two 16:9 how-it-works videos on the website are `src/videos/HowItWorks.tsx`; the screens are filmed from the real site by `tools/howitworks/rec.py` (one invented job, start to finish). They keep the original narration and music (`public/site/howitworks/*-original.m4a`): never re-voice them. If a screen on the site changes, re-film that clip (`python3 tools/howitworks/rec.py c5-estimates`) and render again. Their rules differ from the social videos: landscape, no jingle, the site's own fonts.
+
 ## Painted scenes (drawing library, installed 2026-11-16 at the owner's request)
 - `vendor/claude-drawing/` is a copy of github.com/cloveric/claude-drawing-skill (MIT): a Python library that paints illustrations in code, 83 styles (papercut, watercolor, gouache, linocut, blueprint, isometric, storybook, stainedglass, cartoon, lowpoly, pixelart and more; one module per style in `lib/`). No image model, no keys, no cost. Needs `pip install --break-system-packages numpy Pillow`.
 - Use it when the script's `visual_style` family starts with `painted:` (for example `painted: papercut / winter street`). It makes still pictures, so the motion still comes from Remotion: paint the scene (and, where useful, the same scene in a second state, such as before and after), save PNG or JPG under `public/art/<slug>/`, and move them in the video with pans, zooms, cross-fades and 2D or 3D objects on top. Running an example with `--stages DIR` writes build-up snapshots that can be played as a draw-on reveal.
@@ -128,8 +131,8 @@ Used for every `toon-3d`, `clay` and `blender` video, regular or ad. For `clay`,
 ## Voiceover (one consistent voice; pacing rules from the owner's feedback, 2026-11-16)
 - Every video is narrated by the same free local voice. Once per workspace run `tools/setup-voice.sh` (about 350 MB from GitHub).
 - `python3 tools/tts.py <slug> "line 1" "line 2" ...` writes `public/voice/<slug>-N.wav` and prints each line's length in frames.
-- Never change `BLEND`, `VOICE` or `SPEED` in tools/tts.py; the voice must match across all videos. Commit the wav files.
-- Since 2026-11-19 the voice is a Kokoro blend tuned to sound like the owner's narrator sample (`BLEND` in tools/tts.py). Videos made before that use plain am_michael; never mix the two inside one video.
+- Never change `VOICE` or `SPEED` in tools/tts.py; the voice must match across all videos. Commit the wav files.
+- **Since 2026-12-23 the voice is `am_liam` at 0.9 speed** (owner: "use the voice in those videos for every future video"), the free version of the stock voice that narrates the two how-it-works videos on the website. Earlier videos use other voices; never mix two narrators inside one video. If an older script is rebuilt, re-record all its lines.
 - The owner found a tightly packed voiceover "rushed" with "unnatural pacing". So:
   - The voice should be speaking for most of the video (roughly three quarters of it), so the video never sits in silence. Leave about 12 to 18 frames between lines, a longer pause (about 30 frames) only before the reveal and before the closing question. Beat length = line length + 15 to 25 frames.
   - The script's lines are already written to be spoken (the library's "How the voice should sound"). Use them as written. Only these changes are allowed, and only so the voice reads them right: numbers, times and units spelled the way they're said ("minus thirty", "two in the morning", "forty percent"), abbreviations and symbols written out (a.m., %, °C, &), and a comma or "..." added where a breath belongs. Never change the wording or meaning.

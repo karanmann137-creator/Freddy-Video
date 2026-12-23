@@ -20,6 +20,7 @@ import { Cupboard, cupboardFrames } from "./videos/Cupboard";
 import { ToiletStop, toiletStopFrames } from "./videos/ToiletStop";
 import { PriceShopper, priceShopperFrames } from "./videos/PriceShopper";
 import { SinkDrain, sinkDrainFrames } from "./videos/SinkDrain";
+import { HowClient, HowPro, howClientFrames, howProFrames } from "./videos/HowItWorks";
 
 export const Root: React.FC = () => (
   <>
@@ -43,5 +44,7 @@ export const Root: React.FC = () => (
     <Composition id="ToiletStop" component={ToiletStop} width={1080} height={1920} fps={30} durationInFrames={toiletStopFrames} />
     <Composition id="PriceShopper" component={PriceShopper} width={1080} height={1920} fps={30} durationInFrames={priceShopperFrames} />
     <Composition id="SinkDrain" component={SinkDrain} width={1080} height={1920} fps={30} durationInFrames={sinkDrainFrames} />
+    <Composition id="HowClient" component={HowClient} width={1920} height={1080} fps={30} durationInFrames={howClientFrames} />
+    <Composition id="HowPro" component={HowPro} width={1920} height={1080} fps={30} durationInFrames={howProFrames} />
   </>
 );
