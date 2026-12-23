@@ -16,6 +16,9 @@ Use the pair used least recently. Each claim must still be in the playbook's WHA
 | B3 choice | One name, one price, take it or leave it -> local Calgary pros send you estimates and you pick | Pays for a lead other pros also got -> you don't pay for leads |
 | B4 payment | Pays up front and hopes it gets finished -> 40% to confirm, the rest when the job is done, held until then | Evenings go to chasing callbacks and quotes -> jobs that match your trade come to you |
 
+## Which job the ad is about
+The angle says why to choose us; the job itself comes from demand. Read the playbook's THIS WEEK'S TOPICS (clients), filled every Saturday by the Freddy content research task, and use the highest-ranked job not used in any script bank tab that suits the angle. Any search figures there are for choosing only; never put them in the ad.
+
 ## The story
 One job, two people, one meeting point. 35 to 50 seconds before the jingle, 10 to 12 shots, sharing the 150-drawing budget. Sections, in order:
 - **[hook], [super hook]** (0 to 6 s): the client's problem already happening in one real place, with a clock.
