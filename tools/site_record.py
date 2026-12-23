@@ -14,12 +14,13 @@ Example:
   (tap: also takes css=SELECTOR)
 
 Writes public/site/<slug>/<name>.mp4 (1080x2338, 30 fps) and prints its length in frames and the time of each step.
-Never submit a form, and type only a made-up job with no name, address, phone or email.
+Paths client: and pro:Available film the real dashboards on an invented account (fake_dash.py); there, tapping any button is fine.
+On every other page never submit a form, and type only a made-up job with no name, address, phone or email.
 """
 import math, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from site_shots import brand_fonts, CLEAN, PORT, REPO, SITE, ensure_site, start_server
+from site_shots import brand_fonts, story, CLEAN, PORT, REPO, SITE, ensure_site, start_server
 
 FPS = 30
 RING = """([x,y,k]) => { let r=document.getElementById('__tap'); if(!r){r=document.createElement('div');r.id='__tap';document.body.appendChild(r)}
@@ -29,6 +30,8 @@ RING = """([x,y,k]) => { let r=document.getElementById('__tap'); if(!r){r=docume
 
 def main():
     if len(sys.argv) < 5: sys.exit(__doc__)
+    st = story(sys.argv)
+    if st: i = sys.argv.index("--story"); del sys.argv[i:i + 2]
     slug, name, path, steps = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     ensure_site(); start_server()
     out = REPO / "public" / "site" / slug; out.mkdir(parents=True, exist_ok=True); f = out / f"{name}.mp4"
@@ -37,8 +40,14 @@ def main():
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1080 / 390, color_scheme="dark", has_touch=True)
         brand_fonts(pg)
+        dash = path.split(":")[0] in ("client", "pro") and ":" in path
+        if dash:
+            import fake_dash
+            role, path, tab = fake_dash.target(path); fake_dash.login(pg, role, st)
         url = f"file://{SITE}/reference/dashboard-concept-v2.html" if path == "concept" else f"http://localhost:{PORT}{path}"
-        pg.goto(url, wait_until="networkidle"); pg.wait_for_timeout(1500); pg.evaluate(CLEAN)
+        pg.goto(url, wait_until="networkidle"); pg.wait_for_timeout(1500)
+        if dash: fake_dash.settle(pg, tab)
+        pg.evaluate(CLEAN)
         pg.add_style_tag(content="html{scroll-behavior:auto!important} ::-webkit-scrollbar{display:none}")
         if "/login" in pg.url and path != "/login": sys.exit(f"{path} needs a login; use /ui-lab or concept")
         n = 0

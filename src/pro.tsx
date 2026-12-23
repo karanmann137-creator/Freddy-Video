@@ -56,10 +56,15 @@ export const Backdrop: React.FC<{ src?: string }> = ({ src }) => {
   );
 };
 
+/** Small label for any dashboard shot, so invented names and prices never read as real ones. */
+const SampleTag: React.FC = () => (
+  <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", fontFamily: PRO_FONT, fontWeight: 700, fontSize: 28, color: "rgba(240,244,255,.7)" }}>Sample data shown</div>
+);
+
 /** The real website in a phone. src = public/site/<slug>/<x>.mp4 (site_record.py) or .png (site_shots.py), path under public/.
  *  zoom/focus move the camera into one part of the screen: focus = [x, y] from 0 to 1 on the screen, zoomFrom/zoomTo = frames. */
-export const SitePhone: React.FC<{ src: string; startFrom?: number; width?: number; y?: number; tilt?: number; zoom?: number; focus?: [number, number]; zoomFrom?: number; zoomTo?: number }> =
-  ({ src, startFrom = 0, width = 640, y = 150, tilt = -9, zoom = 1, focus = [0.5, 0.5], zoomFrom = 20, zoomTo = 55 }) => {
+export const SitePhone: React.FC<{ src: string; startFrom?: number; width?: number; y?: number; tilt?: number; zoom?: number; focus?: [number, number]; zoomFrom?: number; zoomTo?: number; sample?: boolean }> =
+  ({ src, startFrom = 0, width = 610, y = 140, tilt = -9, zoom = 1, focus = [0.5, 0.5], zoomFrom = 20, zoomTo = 55, sample = false }) => {
     const f = useCurrentFrame(); const { fps } = useVideoConfig();
     const s = spring({ frame: f, fps, config: { damping: 22, stiffness: 90 } });
     const z = interpolate(f, [zoomFrom, zoomTo], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
@@ -74,6 +79,7 @@ export const SitePhone: React.FC<{ src: string; startFrom?: number; width?: numb
             {src.endsWith(".mp4") ? <OffthreadVideo muted src={staticFile(src)} startFrom={startFrom} style={media} /> : <Img src={staticFile(src)} style={media} />}
           </div>
         </div>
+        {sample ? <SampleTag /> : null}
       </AbsoluteFill>
     );
   };
@@ -110,10 +116,12 @@ export const ProCard: React.FC<{ from: number; question: string; prompt?: string
   const frame = useCurrentFrame(); if (frame < from) return null;
   const f = frame - from; const s = interpolate(f, [0, 16], [0, 1], { ...clamp, easing: soft }); const p = interpolate(f, [12, 28], [0, 1], { ...clamp, easing: soft });
   return (
-    <AbsoluteFill style={{ background: `rgba(13,19,34,${0.9 * s})`, justifyContent: "center", padding: "0 96px" }}>
+    <AbsoluteFill style={{ background: `rgba(13,19,34,${0.8 * s})`, justifyContent: "center", padding: "0 96px" }}>
+     <div style={{ transform: `scale(${1 + f * 0.00028})`, transformOrigin: "0 50%" }}>
       <div style={{ width: 120 * s, height: 10, borderRadius: 5, background: C.orange, marginBottom: 48 }} />
       <div style={{ fontFamily: PRO_FONT, fontWeight: 800, fontSize: 112, lineHeight: 1.06, letterSpacing: "-0.028em", color: "#fff", opacity: s, transform: `translateY(${(1 - s) * 40}px)` }}>{question}</div>
       <div style={{ fontFamily: PRO_FONT, fontWeight: 700, fontSize: 50, color: "rgba(240,244,255,.72)", marginTop: 48, opacity: p }}>{prompt}</div>
+     </div>
     </AbsoluteFill>
   );
 };

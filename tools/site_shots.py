@@ -11,6 +11,9 @@ repo, runs it locally with no database, and photographs the pages.
   /path         a route of the site, e.g. /  /for-contractors  /get-a-quote  /ui-lab
   #600          scroll down 600 px before the shot (phone pixels)
   /ui-lab@TEXT  only the card that contains TEXT, with rounded corners and no page around it (best for a floating card)
+  client:       the real client dashboard on an invented account: the story's job with three estimates in
+  pro:Available the real contractor dashboard: jobs in his trade. Other tabs: pro:"My Jobs"  client:Requests  (see fake_dash.py)
+                --story story.json puts the video's own job on these screens
   concept       the dashboard design mockup (reference/dashboard-concept-v2.html)
   --full        whole page as one tall image (for slow scrolls in the video)
 
@@ -103,6 +106,11 @@ CARD = """t => { const hit=[...document.querySelectorAll('body *')].filter(e=>e.
   let e=hit; while(e&&e!==document.body){const s=getComputedStyle(e),b=e.getBoundingClientRect(); if(parseFloat(s.borderTopLeftRadius)>=14&&b.width>270&&b.height>90){e.setAttribute('data-shot','1');return true} e=e.parentElement} return false }"""
 
 
+def story(args):
+    import json
+    return json.loads(Path(args[args.index("--story") + 1]).read_text()) if "--story" in args else None
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -127,10 +135,16 @@ def main():
             name, target = job.split("=", 1)
             target, _, card = target.partition("@")
             path, _, scroll = target.partition("#")
+            dash = path.split(":")[0] in ("client", "pro") and ":" in path
+            if dash:
+                import fake_dash
+                pg.close(); pg = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1080 / 390, color_scheme="dark").new_page(); brand_fonts(pg)
+                role, path, tab = fake_dash.target(path); fake_dash.login(pg, role, story(args))
             url = (f"file://{SITE}/reference/dashboard-concept-v2.html" if path == "concept"
                    else f"http://localhost:{PORT}{path}")
             pg.goto(url, wait_until="networkidle")
             pg.wait_for_timeout(1200)
+            if dash: fake_dash.settle(pg, tab)
             pg.evaluate(CLEAN)
             if scroll:
                 pg.evaluate(f"window.scrollTo(0, {int(scroll)})")
