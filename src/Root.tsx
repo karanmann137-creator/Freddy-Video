@@ -15,6 +15,7 @@ import { CeilingStain, ceilingStainFrames } from "./videos/CeilingStain";
 import { NobodyCame, nobodyCameFrames } from "./videos/NobodyCame";
 import { AdCall, adCallFrames } from "./videos/AdCall";
 import { AdReply, adReplyFrames } from "./videos/AdReply";
+import { AdsBill, adsBillFrames } from "./videos/AdsBill";
 import { WallHole, wallHoleFrames } from "./videos/WallHole";
 import { Cupboard, cupboardFrames } from "./videos/Cupboard";
 import { ToiletStop, toiletStopFrames } from "./videos/ToiletStop";
@@ -38,6 +39,7 @@ export const Root: React.FC = () => (
     <Composition id="CeilingStain" component={CeilingStain} width={1080} height={1920} fps={30} durationInFrames={ceilingStainFrames} />
     <Composition id="NobodyCame" component={NobodyCame} width={1080} height={1920} fps={30} durationInFrames={nobodyCameFrames} />
     <Composition id="AdCall" component={AdCall} width={1080} height={1920} fps={30} durationInFrames={adCallFrames} />
+    <Composition id="AdsBill" component={AdsBill} width={1080} height={1920} fps={30} durationInFrames={adsBillFrames} />
     <Composition id="AdReply" component={AdReply} width={1080} height={1920} fps={30} durationInFrames={adReplyFrames} />
     <Composition id="WallHole" component={WallHole} width={1080} height={1920} fps={30} durationInFrames={wallHoleFrames} />
     <Composition id="Cupboard" component={Cupboard} width={1080} height={1920} fps={30} durationInFrames={cupboardFrames} />
