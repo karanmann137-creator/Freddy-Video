@@ -144,7 +144,7 @@ def main(path):
             vargs = ["-filter_complex", freeze_graph(glitches), "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
         else:
             vargs = ["-c:v", "copy"]
-        r = run(["ffmpeg", "-v", "error", "-y", "-i", path, *vargs, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", fixed])
+        r = run(["ffmpeg", "-v", "error", "-y", "-i", path, *vargs, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", fixed])
         if r.returncode != 0:
             problems.append(f"--fix failed: {r.stderr.strip()[-300:]}")
         elif glitches and find_glitch_frames(fixed):

@@ -3,10 +3,26 @@
 // Pictures come from tools/blender/scenes/adsbill.py (public/blender/adsbill/<shot>/NNN.jpg).
 // Voice lengths (frames): 127 135 128 115 73 173 96 139 158 64
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Sfx, VoiceClip, clamp } from "../kit";
 import { Backdrop, ProCaption, ProCard, ProProgress, SitePhone } from "../pro";
-import { BlenderShot } from "../blender";
+
+/** Like BlenderShot, but each drawing dissolves into the next so the stop-motion drawings glide instead of stepping (the first cut stepped at 5 pictures a second). */
+const SmoothShot: React.FC<{ shot: string; frames: number; step?: number; delay?: number; push?: [number, number]; origin?: string }> =
+  ({ shot, frames, step = 2.5, delay = 0, push = [1, 1.06], origin = "50% 45%" }) => {
+    const f = useCurrentFrame(); const { durationInFrames } = useVideoConfig();
+    const p = Math.min(frames - 1, Math.max(0, (f - delay) / step));
+    const i0 = Math.floor(p), i1 = Math.min(frames - 1, i0 + 1), k = p - i0; const a = k * k * (3 - 2 * k);
+    const scale = interpolate(f, [0, durationInFrames], push, clamp);
+    const src = (i: number) => staticFile(`blender/adsbill/${shot}/${String(i).padStart(3, "0")}.jpg`);
+    const st: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})`, transformOrigin: origin };
+    return (
+      <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#0b0d12" }}>
+        <Img src={src(i0)} style={st} />
+        {i1 !== i0 && a > 0.001 ? <Img src={src(i1)} style={{ ...st, opacity: a }} /> : null}
+      </AbsoluteFill>
+    );
+  };
 
 const V = [4, 146, 296, 439, 569, 657, 845, 961, 1115, 1303];
 const JINGLE = V[9] + 64 + 10;
@@ -55,7 +71,7 @@ export const AdsBill: React.FC = () => {
       {SHOTS.map((x) => (
         <Sequence key={x.s} from={x.a} durationInFrames={x.b - x.a}>
           <AbsoluteFill style={x.down ? { transform: `translateY(${x.down}px) scale(1.14)`, transformOrigin: "50% 40%" } : undefined}>
-            <BlenderShot slug="adsbill" shot={x.s} frames={x.n} step={x.step} delay={x.delay ?? 0} push={x.push} origin={x.origin} />
+            <SmoothShot shot={x.s} frames={x.n} step={x.step} delay={x.delay ?? 0} push={x.push} origin={x.origin} />
           </AbsoluteFill>
         </Sequence>
       ))}
