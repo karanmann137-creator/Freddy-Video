@@ -31,24 +31,26 @@ const JINGLE_NAME = "jingle/warm-man";
 
 // [shot, drawings, from, to, step, extras]
 const SHOTS: { s: string; n: number; a: number; b: number; step?: number; delay?: number; push?: [number, number]; origin?: string; down?: number }[] = [
-  { s: "wide", n: 14, a: 0, b: 146, step: 5, push: [1, 1.08] },
-  { s: "board", n: 10, a: 146, b: 225, step: 5, push: [1, 1.05] },
-  { s: "van", n: 6, a: 225, b: 296, step: 8, push: [1, 1.07] },
-  { s: "boost", n: 8, a: 296, b: 365, step: 6, push: [1, 1.05], down: 120 },
-  { s: "lookup", n: 6, a: 365, b: 439, step: 8, push: [1, 1.06], down: 120 },
-  { s: "buzz", n: 12, a: 439, b: 569, step: 6, delay: 50, push: [1, 1.05] },
-  { s: "note1", n: 8, a: 569, b: 657, step: 8, push: [1.15, 1.5], origin: "36% 52%" },
-  { s: "th1", n: 2, a: 657, b: 705, step: 20, push: [1, 1.04] },
-  { s: "th2", n: 2, a: 705, b: 752, step: 20, push: [1, 1.04] },
-  { s: "th3", n: 2, a: 752, b: 790, step: 20, push: [1, 1.04] },
-  { s: "kitchen", n: 6, a: 790, b: 845, step: 7, push: [1, 1.04] },
+  // fixed-camera drawings; every push or pull is a smooth scale done here, never a camera move baked between drawings
+  { s: "hook", n: 12, a: 0, b: 70, step: 4, push: [1, 1.14], origin: "42% 40%" },
+  { s: "estab", n: 6, a: 70, b: 146, step: 8, push: [1, 1.08] },
+  { s: "board", n: 10, a: 146, b: 225, step: 5, push: [1, 1.4], origin: "68% 50%" },
+  { s: "van", n: 1, a: 225, b: 296, push: [1, 1.18], origin: "62% 58%" },
+  { s: "boost", n: 8, a: 296, b: 365, step: 6, push: [1, 1.08], down: 120 },
+  { s: "lookup", n: 6, a: 365, b: 439, step: 8, push: [1, 1.1], down: 120 },
+  { s: "buzz", n: 12, a: 439, b: 569, step: 6, delay: 50, push: [1, 1.08] },
+  { s: "note1", n: 8, a: 569, b: 657, step: 8, push: [1.2, 1.55], origin: "36% 52%" },
+  { s: "th1", n: 1, a: 657, b: 705, push: [1, 1.12] },
+  { s: "th2", n: 1, a: 705, b: 752, push: [1, 1.12] },
+  { s: "th3", n: 1, a: 752, b: 790, push: [1, 1.12] },
+  { s: "kitchen", n: 6, a: 790, b: 845, step: 7, push: [1, 1.1] },
   { s: "react", n: 5, a: 845, b: 880, step: 9, push: [1, 1.06], down: 150 },
-  { s: "note2", n: 7, a: 880, b: 925, step: 7, push: [1.15, 1.5], origin: "36% 52%" },
-  { s: "pullout", n: 6, a: 925, b: 990, step: 10, push: [1, 1.03] },
-  { s: "pick", n: 10, a: 990, b: 1040, step: 5, push: [1, 1.04], down: 90 },
+  { s: "note2", n: 7, a: 880, b: 925, step: 7, push: [1.2, 1.55], origin: "36% 52%" },
+  { s: "pullout", n: 1, a: 925, b: 990, push: [1.8, 1.0], origin: "30% 72%" },
+  { s: "pick", n: 10, a: 990, b: 1040, step: 5, push: [1, 1.05], down: 90 },
   { s: "smile", n: 4, a: 1105, b: 1130, step: 7, push: [1, 1.04], down: 60 },
-  { s: "stick", n: 8, a: 1130, b: 1215, step: 8, push: [1, 1.05], down: 110 },
-  { s: "out", n: 10, a: 1215, b: 1303, step: 9, push: [1, 1.03] },
+  { s: "stick", n: 8, a: 1130, b: 1215, step: 8, push: [1, 1.06], down: 110 },
+  { s: "out", n: 1, a: 1215, b: 1303, push: [1.9, 1.0], origin: "66% 48%" },
 ];
 
 const CAPS: [string, number, number][] = [

@@ -36,6 +36,7 @@ def garage(mood):
     box((.95, 2.5, 2.2), (2.4, .1, .08), trim); box((-.2, 2.5, 1.1), (.08, .1, 2.2), trim); box((2.1, 2.5, 1.1), (.08, .1, 2.2), trim)
     box((0, 12, -.05), (60, 40, .1), mat("asphalt", "fabric"), 0); box((0, 4.2, .012), (30, 3.4, .02), mat("snow"), 0)
     box((0, 17, .06), (60, 18, .12), mat("snow"), .05); box((-9, 5, .06), (14, 8, .12), mat("snow"), .05); box((12, 5, .06), (16, 8, .12), mat("snow"), .05)
+    box((0, 7.15, .05), (60, 1.7, .1), mat("snow"), 0)
     for i in range(9): ball((-3.2+i*1.4, 2.95+.15*(i % 3), .05), (.8, .45, .2+.07*(i % 3)), mat("snow"))
     v = van((1.0, 5.2, 0), color="white", facing=0)
     for o in v.children_recursive:
@@ -95,16 +96,29 @@ def at_wall(p, **k):
     return p.pose((MX, MY), facing=k.pop("facing", MAN_FACE), **k)
 
 # ============ shots ============
-def wide():
+def hook():
+    """medium shot, already in motion: he flips December away; the circled 22nd and the blank January fill the frame"""
     g = garage("cold"); p = new_man(); ph = [None]
     def frame(i, t):
-        p.clear(); e = ease(t)
+        p.clear()
         if ph[0]: kill(ph[0])
-        setdec(g, ease((i-3)/7)*FLIPPED)
-        ph[0] = phone_bench(ART("adpay.png") if i >= 10 else None)
-        reach = ease((i-1)/4)*(1-ease((i-8)/4))
+        setdec(g, ease((i-2)/8)*FLIPPED)
+        ph[0] = phone_bench(None)
+        reach = ease((i-0)/3)*(1-ease((i-8)/3))
         at_wall(p, lhand=mix((.2, .05, .8), hand((MX, MY), MAN_FACE, (-1.0, 2.38, 1.7)), reach), rhand=(-.2, .1, .85), look=(-.05, -.1*reach), mood="flat")
-        camera(mix((.0, -1.3, 1.5), (-.15, -.5, 1.5), e), (-.25, 2.5, 1.35), 30)
+        camera((-.1, .1, 1.62), (-1.0, 2.4, 1.55), 34)
+    return frame
+
+def estab():
+    """wide: who, where, what is wrong. The phone on the bench lights up: ad payment tomorrow"""
+    g = garage("cold"); setdec(g, FLIPPED); p = new_man(); ph = [None]
+    def frame(i, t):
+        p.clear()
+        if ph[0]: kill(ph[0])
+        ph[0] = phone_bench(ART("adpay.png") if i >= 2 else None, (0, 0, .012*(i in (2, 3))))
+        turn = ease((i-2)/3)
+        at_wall(p, facing=MAN_FACE+.5*turn, rhand=(-.2, .1, .85), lhand=(.2, .05, .8), look=(.2*turn, .2*turn), mood="flat")
+        camera((.0, -1.3, 1.5), (-.25, 2.5, 1.35), 30)
     return frame
 
 def board():
@@ -113,7 +127,7 @@ def board():
         p.clear(); e = ease(t); setdec(g, FLIPPED-ease((i-4)/5)*2.5)
         lift = ease((i-3)/5)
         at_wall(p, lhand=mix((.2, .05, .8), hand((MX, MY), MAN_FACE, (-1.15, 2.2, 1.5+.2*lift)), min(1, lift*3)), rhand=(-.2, .1, .85), look=(0, 0), mood="flat")
-        camera(mix((-.1, .2, 1.7), (-.9, 1.1, 1.65), e), mix((-2.0, 2.44, 1.65), (-1.2, 2.44, 1.55), ease((i-3)/6)), 38)
+        camera((-.9, .5, 1.65), (-1.6, 2.44, 1.6), 34)
     return frame
 
 def vanshot():
@@ -254,14 +268,26 @@ def stick():
 
 def outshot():
     g = garage("warm"); setdec(g, FLIPPED); p = new_man()
+    bg = bpy.context.scene.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.05, .09, .26, 1); bg.inputs[1].default_value = 1.2
+    fkit._light("AREA", (1.0, 3.6, 1.6), 900, (1, .66, .35), 2.4, (1.6, 7.5, .3))      # the lit garage spills onto the snow
     def frame(i, t):
         p.clear(); p.pose((MX, MY), facing=-.5, rhand=(-.2, .1, .85), lhand=(.2, .05, .8), look=(0, 0), mood="happy")
-        a = ease(min(1, t*1.5)); b = ease(max(0, t-.25)/.75)
-        camera((mix(1.2, 5.2, a), mix(3.0, 8.5, b), mix(1.5, 2.3, t)), (mix(-.4, .6, t), mix(.4, 2.6, t), 1.25), 32)
+        camera((-4.6, 8.2, 1.7), (1.3, 3.2, 1.3), 30)
     return frame
 
-SHOTS = {"wide": (14, wide), "board": (10, board), "van": (6, vanshot), "boost": (8, boost), "lookup": (6, lookup), "buzz": (12, buzz),
-         "note1": (8, note1), "th1": (2, thread(1)), "th2": (2, thread(2)), "th3": (2, thread(3)), "kitchen": (6, kitchen), "react": (5, react),
-         "note2": (7, note2), "pullout": (6, pullout), "pick": (10, pick), "smile": (4, smile), "stick": (8, stick), "out": (10, outshot)}
+def fixed(build, pct=100):
+    """fixed camera (t=.5), full-size drawings; the push-ins are done smoothly in Remotion"""
+    def b():
+        fr = build()
+        def f(i, t):
+            if "--check" not in sys.argv: bpy.context.scene.render.resolution_percentage = pct
+            fr(i, .5)
+        return f
+    return b
+
+SHOTS = {k: (n, fixed(b, 150 if k == "out" else 100)) for k, (n, b) in {
+    "hook": (12, hook), "estab": (6, estab), "board": (10, board), "van": (1, vanshot), "boost": (8, boost), "lookup": (6, lookup), "buzz": (12, buzz),
+    "note1": (8, note1), "th1": (1, thread(1)), "th2": (1, thread(2)), "th3": (1, thread(3)), "kitchen": (6, kitchen), "react": (5, react),
+    "note2": (7, note2), "pullout": (1, pullout), "pick": (10, pick), "smile": (4, smile), "stick": (8, stick), "out": (1, outshot)}.items()}
 
 if __name__ == "__main__": run("adsbill", SHOTS)
